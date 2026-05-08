@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>持仓看板</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.card { animation: fadeIn 0.5s ease-out; }
+.positive { color: #16a34a; }
+.negative { color: #dc2626; }
+tr:hover { background: #f8fafc; transition: 0.2s; }
+</style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+<div class="max-w-5xl mx-auto px-4 py-8">
+
+  <!-- 头部 -->
+  <div class="flex justify-between items-center mb-8">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-800">持仓看板</h1>
+      <p class="text-sm text-slate-500 mt-1">更新于 2026-05-09 01:10</p>
+    </div>
+    <div class="text-right">
+      <span class="inline-block px-3 py-1 rounded-full text-xs font-medium bg-slate-200 text-slate-600">
+        风险: 均衡
+      </span>
+    </div>
+  </div>
+
+  <!-- 总览卡片 -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+    <div class="card bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+      <p class="text-xs text-slate-400 uppercase tracking-wider">总市值</p>
+      <p class="text-2xl font-bold text-slate-800 mt-1">¥8,329.00</p>
+    </div>
+    <div class="card bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+      <p class="text-xs text-slate-400 uppercase tracking-wider">总盈亏</p>
+      <p class="text-2xl font-bold positive mt-1">
+        +128.00
+      </p>
+    </div>
+    <div class="card bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+      <p class="text-xs text-slate-400 uppercase tracking-wider">盈亏比例</p>
+      <p class="text-2xl font-bold positive mt-1">
+        +1.45%
+      </p>
+    </div>
+    <div class="card bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+      <p class="text-xs text-slate-400 uppercase tracking-wider">持仓数量</p>
+      <p class="text-2xl font-bold text-slate-800 mt-1">4 只</p>
+      <p class="text-xs text-slate-400 mt-1">股票 2 / 基金 2</p>
+    </div>
+  </div>
+
+  <!-- 持仓表格 -->
+  <div class="card bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden mb-8">
+    <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+      <h2 class="font-semibold text-slate-700">持仓明细</h2>
+      <span class="text-xs text-slate-400">点击表头可排序</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm" id="holdingsTable">
+        <thead>
+          <tr class="text-left text-xs text-slate-400 uppercase tracking-wider border-b border-slate-100">
+            <th class="px-6 py-3 font-medium cursor-pointer hover:text-slate-600" onclick="sortTable(0)">名称 ▼</th>
+            <th class="px-6 py-3 font-medium cursor-pointer hover:text-slate-600" onclick="sortTable(1)">代码</th>
+            <th class="px-6 py-3 font-medium">类型</th>
+            <th class="px-6 py-3 font-medium text-right cursor-pointer hover:text-slate-600" onclick="sortTable(3)">成本</th>
+            <th class="px-6 py-3 font-medium text-right cursor-pointer hover:text-slate-600" onclick="sortTable(4)">现价</th>
+            <th class="px-6 py-3 font-medium text-right cursor-pointer hover:text-slate-600" onclick="sortTable(5)">盈亏%</th>
+            <th class="px-6 py-3 font-medium text-right cursor-pointer hover:text-slate-600" onclick="sortTable(6)">盈亏额</th>
+            <th class="px-6 py-3 font-medium text-right cursor-pointer hover:text-slate-600" onclick="sortTable(7)">市值</th>
+            <th class="px-6 py-3 font-medium text-center">监控</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b border-slate-50">
+            <td class="px-6 py-4 font-medium text-slate-700">西部矿业</td>
+            <td class="px-6 py-4 text-slate-500 font-mono">601168</td>
+            <td class="px-6 py-4"><span class="px-2 py-0.5 rounded text-xs bg-blue-50 text-blue-600">stock</span></td>
+            <td class="px-6 py-4 text-right text-slate-600">30.8570</td>
+            <td class="px-6 py-4 text-right font-medium text-slate-700">32.4700</td>
+            <td class="px-6 py-4 text-right font-bold positive">+5.23%</td>
+            <td class="px-6 py-4 text-right positive">+170.00</td>
+            <td class="px-6 py-4 text-right font-medium text-slate-700">3247.00</td>
+            <td class="px-6 py-4 text-center"><span class='px-2 py-0.5 rounded text-xs bg-green-50 text-green-600'>开</span></td>
+          </tr>
+          <tr class="border-b border-slate-50">
+            <td class="px-6 py-4 font-medium text-slate-700">湖南黄金</td>
+            <td class="px-6 py-4 text-slate-500 font-mono">002155</td>
+            <td class="px-6 py-4"><span class="px-2 py-0.5 rounded text-xs bg-blue-50 text-blue-600">stock</span></td>
+            <td class="px-6 py-4 text-right text-slate-600">30.8200</td>
+            <td class="px-6 py-4 text-right font-medium text-slate-700">30.5100</td>
+            <td class="px-6 py-4 text-right font-bold negative">-1.01%</td>
+            <td class="px-6 py-4 text-right negative">-31.00</td>
+            <td class="px-6 py-4 text-right font-medium text-slate-700">3082.00</td>
+            <td class="px-6 py-4 text-center"><span class='px-2 py-0.5 rounded text-xs bg-green-50 text-green-600'>开</span></td>
+          </tr>
+          <tr class="border-b border-slate-50">
+            <td class="px-6 py-4 font-medium text-slate-700">天弘中证人工智能指数C</td>
+            <td class="px-6 py-4 text-slate-500 font-mono">011840</td>
+            <td class="px-6 py-4"><span class="px-2 py-0.5 rounded text-xs bg-amber-50 text-amber-600">fund</span></td>
+            <td class="px-6 py-4 text-right text-slate-600">1.9017</td>
+            <td class="px-6 py-4 text-right font-medium text-slate-700">1.9017</td>
+            <td class="px-6 py-4 text-right font-bold positive">+0.00%</td>
+            <td class="px-6 py-4 text-right positive">+0.00</td>
+            <td class="px-6 py-4 text-right font-medium text-slate-700">1000.00</td>
+            <td class="px-6 py-4 text-center"><span class='px-2 py-0.5 rounded text-xs bg-green-50 text-green-600'>开</span></td>
+          </tr>
+          <tr class="border-b border-slate-50">
+            <td class="px-6 py-4 font-medium text-slate-700">华夏科创50ETF联接A</td>
+            <td class="px-6 py-4 text-slate-500 font-mono">011612</td>
+            <td class="px-6 py-4"><span class="px-2 py-0.5 rounded text-xs bg-amber-50 text-amber-600">fund</span></td>
+            <td class="px-6 py-4 text-right text-slate-600">1.3310</td>
+            <td class="px-6 py-4 text-right font-medium text-slate-700">1.3164</td>
+            <td class="px-6 py-4 text-right font-bold negative">-1.10%</td>
+            <td class="px-6 py-4 text-right negative">-11.00</td>
+            <td class="px-6 py-4 text-right font-medium text-slate-700">1000.00</td>
+            <td class="px-6 py-4 text-center"><span class='px-2 py-0.5 rounded text-xs bg-green-50 text-green-600'>开</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 监控规则 -->
+  <div class="card bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden mb-8">
+    <div class="px-6 py-4 border-b border-slate-100">
+      <h2 class="font-semibold text-slate-700">监控规则</h2>
+    </div>
+    <div class="px-6 py-4">
+      <div class="flex items-center justify-between py-3 border-b border-slate-50 last:border-0">
+        <div>
+          <p class="font-medium text-slate-700 text-sm">个股异动阈值：±5%</p>
+          <p class="text-xs text-slate-400 mt-0.5">目标: 全部持仓 | 规则: price_change | 阈值: 5.0</p>
+        </div>
+        <span class="px-2 py-1 rounded text-xs bg-green-50 text-green-600">运行中</span>
+      </div>
+      <div class="flex items-center justify-between py-3 border-b border-slate-50 last:border-0">
+        <div>
+          <p class="font-medium text-slate-700 text-sm">贵金属加仓：连涨3天且累计超8%</p>
+          <p class="text-xs text-slate-400 mt-0.5">目标: 全部持仓 | 规则: consecutive_up | 阈值: 3.0</p>
+        </div>
+        <span class="px-2 py-1 rounded text-xs bg-green-50 text-green-600">运行中</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 配置 -->
+  <div class="card bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden mb-8">
+    <div class="px-6 py-4 border-b border-slate-100">
+      <h2 class="font-semibold text-slate-700">账户配置</h2>
+    </div>
+    <div class="px-6 py-4">
+      <div class="flex items-center justify-between py-2 border-b border-slate-50 last:border-0">
+        <span class="text-sm text-slate-500">风险偏好</span>
+        <span class="text-sm font-medium text-slate-700">均衡</span>
+      </div>
+      <div class="flex items-center justify-between py-2 border-b border-slate-50 last:border-0">
+        <span class="text-sm text-slate-500">敏感点</span>
+        <span class="text-sm font-medium text-slate-700">贵金属连涨未卖被关小黑屋</span>
+      </div>
+      <div class="flex items-center justify-between py-2 border-b border-slate-50 last:border-0">
+        <span class="text-sm text-slate-500">目标市值</span>
+        <span class="text-sm font-medium text-slate-700">8457</span>
+      </div>
+    </div>
+  </div>
+
+  <p class="text-center text-xs text-slate-300 mt-8">持仓看板 · 本地生成</p>
+</div>
+
+<script>
+const holdingsData = [{"id": 9, "name": "西部矿业", "code": "601168", "type": "stock", "cost": 30.857, "shares": 100.0, "current_price": 32.47, "market_value": 3247.0, "pnl_pct": 5.23, "pnl_amount": 170.0, "auto_monitor": 1, "created_at": "2026-05-09 00:56:07", "updated_at": "2026-05-09 00:56:07"}, {"id": 10, "name": "湖南黄金", "code": "002155", "type": "stock", "cost": 30.82, "shares": 101.0, "current_price": 30.51, "market_value": 3082.0, "pnl_pct": -1.01, "pnl_amount": -31.0, "auto_monitor": 1, "created_at": "2026-05-09 00:56:07", "updated_at": "2026-05-09 00:56:07"}, {"id": 11, "name": "天弘中证人工智能指数C", "code": "011840", "type": "fund", "cost": 1.9017, "shares": 525.84, "current_price": 1.9017, "market_value": 1000.0, "pnl_pct": 0.0, "pnl_amount": 0.0, "auto_monitor": 1, "created_at": "2026-05-09 00:56:07", "updated_at": "2026-05-09 00:56:07"}, {"id": 12, "name": "华夏科创50ETF联接A", "code": "011612", "type": "fund", "cost": 1.331, "shares": 759.65, "current_price": 1.3164, "market_value": 1000.0, "pnl_pct": -1.1, "pnl_amount": -11.0, "auto_monitor": 1, "created_at": "2026-05-09 00:56:07", "updated_at": "2026-05-09 00:56:07"}];
+let sortDir = {{}};
+
+function sortTable(colIdx) {{
+  const tbody = document.querySelector('#holdingsTable tbody');
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+  const keys = ['name', 'code', 'type', 'cost', 'current_price', 'pnl_pct', 'pnl_amount', 'market_value', 'auto_monitor'];
+  const key = keys[colIdx];
+  if (!key) return;
+
+  sortDir[key] = !sortDir[key];
+  const dir = sortDir[key] ? 1 : -1;
+
+  rows.sort((a, b) => {{
+    let av = holdingsData[a.rowIndex]?.[key] ?? 0;
+    let bv = holdingsData[b.rowIndex]?.[key] ?? 0;
+    if (typeof av === 'string') return dir * av.localeCompare(bv);
+    return dir * (av - bv);
+  }});
+
+  rows.forEach(r => tbody.appendChild(r));
+}}
+</script>
+
+</body>
+</html>
